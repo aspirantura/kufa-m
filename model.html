@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка модели первой ступени — ПКС</title>
+<style>
+:root{--navy:#142b45;--blue:#28618a;--teal:#187d74;--bg:#f2f6f8;--line:#d9e3e9;--muted:#596d7c;--amber:#fff6df;--amberline:#d49a31}*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#e8f1f5,#f7f9fa 60%);color:var(--navy);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}.wrap{max-width:900px;margin:0 auto;padding:28px 16px 50px}.hero{background:linear-gradient(130deg,#142b45,#28618a);color:#fff;border-radius:20px;padding:28px;box-shadow:0 12px 34px #142b4518}.hero h1{line-height:1.15;margin:0 0 10px;font-size:clamp(1.7rem,4vw,2.5rem)}.hero p{margin:0;color:#e5eef4}.notice{margin:18px 0;background:var(--amber);border-left:4px solid var(--amberline);padding:15px 17px;border-radius:10px;color:#59471f}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0;box-shadow:0 8px 24px #142b450c}.card h2{margin:0 0 10px;font-size:1.3rem}.field{margin:15px 0}.field label{display:block;font-weight:700;margin-bottom:5px}.field select{width:100%;padding:11px;border:1px solid #bdcdd7;border-radius:9px;background:#fff;color:var(--navy);font:inherit}.hint{font-size:.9rem;color:var(--muted)}button{background:var(--teal);color:white;border:0;border-radius:10px;padding:12px 17px;font:inherit;font-weight:700;cursor:pointer}button:hover{filter:brightness(.93)}.result{display:none;margin-top:18px;padding:18px;background:#edf6f5;border:1px solid #c6e3df;border-radius:12px}.result.show{display:block}.big{font-size:2rem;font-weight:800;color:#126a62}.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f3f6f8;padding:12px;border-radius:8px;overflow-wrap:anywhere}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.stat{background:#f5f8fa;padding:12px;border-radius:10px}.stat b{display:block;font-size:1.15rem}.footer{font-size:.85rem;color:var(--muted);text-align:center;margin-top:20px}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><h1>Модель первой ступени: наличие ПКС</h1><p>Исследовательская логистическая модель без переменной «Сопутствующая патология»</p></header>
+<div class="notice"><strong>Для научной проверки, не для клинического решения.</strong> Это ретроспективная модель, рассчитанная на выборке 96 детей с ПКС и 50 детей группы сравнения. Внешняя валидация не выполнена; выдаваемая вероятность не является индивидуальным клиническим риском.</div>
+<section class="card"><h2>Ввод предикторов</h2>
+<div class="field"><label for="fhx">Отягощённый семейный анамнез по ССЗ</label><select id="fhx"><option value="0">Нет</option><option value="1">Да</option></select></div>
+<div class="field"><label for="trec">Снижение TREC</label><select id="trec"><option value="0">Нет — TREC ≥120 копий на 10⁵ клеток</option><option value="1">Да — TREC &lt;120 копий на 10⁵ клеток</option></select><div class="hint">Категория задана по клиническому порогу, использованному в анализе.</div></div>
+<button id="calc">Рассчитать модельную вероятность</button><div class="result" id="result" aria-live="polite"></div></section>
+<section class="card"><h2>Спецификация и результаты на исходной выборке</h2>
+<p class="eq">logit(P) = 0,3507 + 0,7601 × семейный анамнез ССЗ + 2,0453 × снижение TREC<br> P = 1 / (1 + e<sup>−logit(P)</sup>)</p>
+<div class="stats"><div class="stat"><span>Размер выборки</span><b>146</b><span class="hint">96 ПКС; 50 контроль</span></div><div class="stat"><span>AUC</span><b>0,612</b><span class="hint">кажущаяся, та же выборка</span></div><div class="stat"><span>LR-тест модели</span><b>p = 0,012</b><span class="hint">2 степени свободы</span></div><div class="stat"><span>AIC</span><b>184,84</b><span class="hint">для сравнения моделей на тех же данных</span></div></div>
+<p class="hint">Коэффициенты и показатели — предварительные оценки по имеющейся базе. Дискриминация невысокая; требуется внутренняя и независимая внешняя проверка, а также оценка калибровки.</p></section>
+<p class="footer">Исследовательский прототип. Не заменяет консультацию врача и не предназначен для самостоятельной диагностики.</p>
+</main><script>
+'use strict';
+const sigmoid=x=>1/(1+Math.exp(-x));
+document.getElementById('calc').addEventListener('click',()=>{
+ const fhx=Number(document.getElementById('fhx').value),low=Number(document.getElementById('trec').value);
+ const lp=0.3506966393+0.7600580758*fhx+2.0452669211*low;
+ const p=sigmoid(lp),box=document.getElementById('result');
+ box.innerHTML='<div class="big">'+(100*p).toFixed(1)+'%</div><div>Модельная вероятность ПКС для заданного сочетания признаков.</div><div class="hint">Это оценка модели на исследовательской выборке, не валидированный индивидуальный риск.</div>';
+ box.classList.add('show');
+});
+</script></body></html>
